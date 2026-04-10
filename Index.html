@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="theme-color" content="#0f0a04"/>
+<title>Farm Manager 2026</title>
+
+<link rel="manifest" href="data:application/manifest+json,{'name':'Farm Manager 2026','short_name':'FarmApp','start_url':'.','display':'standalone','background_color':'#f7f2e8','theme_color':'#0f0a04','icons':[{'src':'https://cdn-icons-png.flaticon.com/512/2765/2765012.png','sizes':'512x512','type':'image/png'}]}">
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+<style>
+/* STYLING SYSTEM */
+:root{
+  --soil:#0f0a04;--earth:#1c1005;--earth2:#2a1a08;--amber:#c8820a;
+  --amber-light:#e8a020;--amber-pale:#fdf3dc;--blue:#1a6fd4;--blue-pale:#e8f4ff;
+  --green:#1a7a38;--green-light:#22a04a;--green-pale:#e8f5ed;
+  --red:#c42b1a;--red-pale:#fff0ee;--border:#d4c4a0;--border2:#e8d8b8;
+  --text:#1c1005;--text-mid:#5a4020;--text-dim:#8a7050;--light:#f7f2e8;--white:#fffdf7;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--light);font-family:'Lato',sans-serif;color:var(--text);-webkit-tap-highlight-color:transparent;}
+
+/* APP HEADER & NAV */
+header{background:linear-gradient(160deg,var(--soil),var(--earth));padding:15px 20px;border-bottom:3px solid var(--amber);position:sticky;top:0;z-index:200;}
+.header-inner{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;}
+.brand-group{display:flex;flex-direction:column;}
+.brand-group span:first-child{font-family:'Playfair Display',serif;font-size:10px;color:var(--amber);letter-spacing:1px;}
+.brand-group span:last-child{font-family:'Playfair Display',serif;font-size:20px;color:#fff;font-weight:700;}
+
+nav.tab-bar{background:var(--earth2);border-bottom:2px solid var(--amber);overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;}
+.nav-inner{max-width:1100px;margin:0 auto;display:flex;padding:0 10px;}
+.tab-btn{padding:15px 20px;background:none;border:none;color:#c4a870;font-weight:700;cursor:pointer;font-size:14px;border-bottom:3px solid transparent;}
+.tab-btn.active{color:var(--amber-light);border-bottom-color:var(--amber-light);}
+
+/* CONTAINER */
+.app-container{max-width:1100px;margin:20px auto;padding:0 20px 100px;}
+.card{background:var(--white);border-radius:12px;padding:20px;margin-bottom:20px;border:1px solid var(--border);box-shadow:0 4px 10px rgba(0,0,0,0.05);}
+.card-title{font-family:'Playfair Display',serif;font-weight:700;margin-bottom:15px;display:flex;justify-content:space-between;align-items:center;}
+
+/* STATS */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px;}
+.stat-card{padding:15px;border-radius:10px;text-align:center;border:1px solid rgba(0,0,0,0.05);}
+.stat-card.green{background:var(--green-pale);color:var(--green);}
+.stat-card.red{background:var(--red-pale);color:var(--red);}
+.stat-card.blue{background:var(--blue-pale);color:var(--blue);}
+.stat-val{font-size:22px;font-weight:900;font-family:'Playfair Display',serif;}
+.stat-lbl{font-size:10px;text-transform:uppercase;font-weight:700;opacity:0.8;}
+
+/* FORMS */
+.form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin-bottom:15px;}
+.input-group{display:flex;flex-direction:column;gap:5px;}
+.input-group label{font-size:11px;font-weight:700;color:var(--text-dim);text-transform:uppercase;}
+input, select{padding:10px;border-radius:6px;border:1px solid var(--border);background:var(--light);font-family:inherit;}
+.btn{padding:12px 24px;border-radius:6px;border:none;font-weight:700;cursor:pointer;transition:0.2s;}
+.btn-save{background:var(--amber);color:white;width:100%;}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;margin-top:10px;}
+th{text-align:left;font-size:11px;color:var(--amber);padding:10px;background:var(--earth2);text-transform:uppercase;}
+td{padding:12px 10px;border-bottom:1px solid var(--border2);font-size:14px;}
+.delete-btn{color:var(--red);background:none;border:none;font-size:18px;cursor:pointer;}
+
+@media print{ .tab-bar, form, .delete-btn {display:none;} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand-group">
+        <span>8808.TECH</span>
+        <span>Farm Manager</span>
+    </div>
+    <div style="text-align:right">
+        <span style="color:var(--amber-light); font-weight:700;">2026 Season</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tab-bar">
+  <div class="nav-inner">
+    <button class="tab-btn active" onclick="switchTab('dash', this)">Dashboard</button>
+    <button class="tab-btn" onclick="switchTab('inc', this)">Income</button>
+    <button class="tab-btn" onclick="switchTab('exp', this)">Expenses</button>
+    <button class="tab-btn" onclick="exportCSV()">Export CSV</button>
+  </div>
+</nav>
+
+<div class="app-container">
+    <div id="view-dash">
+        <div class="stat-grid">
+            <div class="stat-card green"><div class="stat-lbl">Income</div><div class="stat-val" id="d-inc">$0.00</div></div>
+            <div class="stat-card red"><div class="stat-lbl">Expenses</div><div class="stat-val" id="d-exp">$0.00</div></div>
+            <div class="stat-card blue"><div class="stat-lbl">Net Profit</div><div class="stat-val" id="d-net">$0.00</div></div>
+        </div>
+        <div class="card">
+            <div class="card-title">Market Overview</div>
+            <p style="font-size:14px; line-height:1.6;">Track your local elevators, FSA payments, and input costs in one secure, local-first application.</p>
+        </div>
+    </div>
+
+    <div id="view-inc" style="display:none;">
+        <div class="card">
+            <div class="card-title">Add Income Record</div>
+            <form id="incForm">
+                <div class="form-row">
+                    <div class="input-group"><label>Date</label><input type="date" id="i-date" required></div>
+                    <div class="input-group"><label>Source</label><input type="text" id="i-src" placeholder="Elevator Name" required></div>
+                    <div class="input-group"><label>Category</label><select id="i-cat"><option>Grain Sale</option><option>FSA Payment</option><option>Crop Insurance</option><option>Custom Work</option></select></div>
+                    <div class="input-group"><label>Amount ($)</label><input type="number" id="i-amt" step="0.01" required></div>
+                </div>
+                <button type="submit" class="btn btn-save">Record Transaction</button>
+            </form>
+        </div>
+        <div class="card table-wrap">
+            <table>
+                <thead><tr><th>Date</th><th>Source</th><th>Cat</th><th>Amount</th><th></th></tr></thead>
+                <tbody id="incList"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="view-exp" style="display:none;">
+        <div class="card">
+            <div class="card-title">Add Expense Record</div>
+            <form id="expForm">
+                <div class="form-row">
+                    <div class="input-group"><label>Date</label><input type="date" id="e-date" required></div>
+                    <div class="input-group"><label>Vendor</label><input type="text" id="e-ven" placeholder="Co-op / Supplier" required></div>
+                    <div class="input-group"><label>Category</label><select id="e-cat"><option>Chemicals</option><option>Fertilizer</option><option>Fuel</option><option>Rent</option><option>Repairs</option><option>Seed</option></select></div>
+                    <div class="input-group"><label>Amount ($)</label><input type="number" id="e-amt" step="0.01" required></div>
+                </div>
+                <button type="submit" class="btn btn-save">Record Expense</button>
+            </form>
+        </div>
+        <div class="card table-wrap">
+            <table>
+                <thead><tr><th>Date</th><th>Vendor</th><th>Cat</th><th>Amount</th><th></th></tr></thead>
+                <tbody id="expList"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+let db = JSON.parse(localStorage.getItem('farm2026')) || { inc: [], exp: [] };
+
+function switchTab(id, el) {
+    document.querySelectorAll('.app-container > div').forEach(d => d.style.display='none');
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('view-'+id).style.display='block';
+    el.classList.add('active');
+    updateUI();
+}
+
+document.getElementById('incForm').onsubmit = (e) => {
+    e.preventDefault();
+    db.inc.push({ id:Date.now(), d:document.getElementById('i-date').value, s:document.getElementById('i-src').value, c:document.getElementById('i-cat').value, a:parseFloat(document.getElementById('i-amt').value)});
+    save(); e.target.reset();
+};
+
+document.getElementById('expForm').onsubmit = (e) => {
+    e.preventDefault();
+    db.exp.push({ id:Date.now(), d:document.getElementById('e-date').value, v:document.getElementById('e-ven').value, c:document.getElementById('e-cat').value, a:parseFloat(document.getElementById('e-amt').value)});
+    save(); e.target.reset();
+};
+
+function del(type, id) { db[type] = db[type].filter(x => x.id !== id); save(); }
+
+function save() { localStorage.setItem('farm2026', JSON.stringify(db)); updateUI(); }
+
+function updateUI() {
+    const listInc = document.getElementById('incList');
+    const listExp = document.getElementById('expList');
+    
+    listInc.innerHTML = db.inc.map(i => `<tr><td>${i.d}</td><td>${i.s}</td><td>${i.c}</td><td>$${i.a.toLocaleString()}</td><td><button class="delete-btn" onclick="del('inc', ${i.id})">✕</button></td></tr>`).reverse().join('');
+    listExp.innerHTML = db.exp.map(e => `<tr><td>${e.d}</td><td>${e.v}</td><td>${e.c}</td><td>$${e.a.toLocaleString()}</td><td><button class="delete-btn" onclick="del('exp', ${e.id})">✕</button></td></tr>`).reverse().join('');
+
+    const tI = db.inc.reduce((s,x)=>s+x.a,0);
+    const tE = db.exp.reduce((s,x)=>s+x.a,0);
+    document.getElementById('d-inc').innerText = '$'+tI.toLocaleString();
+    document.getElementById('d-exp').innerText = '$'+tE.toLocaleString();
+    document.getElementById('d-net').innerText = '$'+(tI-tE).toLocaleString();
+}
+
+function exportCSV() {
+    let csv = "Type,Date,Entity,Category,Amount\n";
+    db.inc.forEach(x => csv += `Income,${x.d},${x.s},${x.c},${x.a}\n`);
+    db.exp.forEach(x => csv += `Expense,${x.d},${x.v},${x.c},${x.a}\n`);
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'farm_2026_data.csv'; a.click();
+}
+
+updateUI();
+
+// Service Worker for Offline Use
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('data:text/javascript,self.addEventListener("fetch", (e) => e.respondWith(fetch(e.request)));');
+}
+</script>
+</body>
+</html>
